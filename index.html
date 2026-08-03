@@ -1,0 +1,569 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --char:#1a1410; --char2:#221a14;
+    --mustard:#e8a93d; --ketchup:#c8342d; --relish:#7a9b3d;
+    --bun:#e8c9a0; --cream:#f4ede0; --line:#3a2f24;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{width:100%; height:100%; background:var(--char); font-family:'IBM Plex Mono',monospace; color:var(--cream);}
+
+  /* ---------------- Chooser ---------------- */
+  #chooser{ height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:30px; text-align:center;}
+  #chooser h1{ font-family:'Bebas Neue',sans-serif; font-size:48px; letter-spacing:2px; color:var(--mustard); text-shadow:2px 2px 0 var(--ketchup);}
+  #chooser p{ opacity:.75; font-size:13px; max-width:360px; line-height:1.6;}
+  .choice-row{ display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+  .choice-btn{
+    font-family:'Bebas Neue',sans-serif; letter-spacing:1.5px; font-size:20px; cursor:pointer;
+    border:2px solid var(--mustard); border-radius:10px; background:var(--char2); color:var(--cream);
+    padding:22px 34px; min-width:220px;
+  }
+  .choice-btn:hover{ background:var(--mustard); color:var(--char); }
+  .choice-btn small{ display:block; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:1px; opacity:.7; margin-top:6px; text-transform:none;}
+
+  /* ---------------- TV VIEW ---------------- */
+  #tvView{ width:100%; height:100vh; display:none; flex-direction:column; overflow:hidden;
+    background:radial-gradient(ellipse at top left, #2a2018 0%, var(--char) 55%); }
+  .masthead{ display:flex; align-items:center; justify-content:space-between; padding:18px 36px 14px 36px;
+    border-bottom:3px solid var(--mustard); background:linear-gradient(180deg, #241b13, #1a1410); }
+  .brand{display:flex; align-items:baseline; gap:14px;}
+  .brand h1{ font-family:'Bebas Neue', sans-serif; font-size:52px; letter-spacing:2px; line-height:1; color:var(--mustard); text-shadow:2px 2px 0 var(--ketchup);}
+  .brand .sub{ font-size:12px; letter-spacing:4px; color:var(--bun); opacity:.75; text-transform:uppercase;}
+  .status{ text-align:right; }
+  .status .phase{ font-family:'Bebas Neue', sans-serif; font-size:22px; letter-spacing:2px; color:var(--relish);}
+  .status .clock{ font-size:26px; font-weight:700; color:var(--cream); letter-spacing:1px;}
+  .status .label{font-size:10px; letter-spacing:3px; opacity:.6; text-transform:uppercase;}
+
+  .grid{ flex:1; display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(2, 1fr); gap:14px; padding:20px 24px; overflow:hidden;}
+  .card{ background:var(--char2); border:1px solid var(--line); border-left:5px solid var(--mustard); border-radius:6px;
+    padding:14px 16px; display:flex; flex-direction:column; justify-content:space-between; position:relative; transition:box-shadow .4s, border-color .4s;}
+  .card.up{border-left-color:var(--relish);} .card.down{border-left-color:var(--ketchup);}
+  .card.flash{ box-shadow:0 0 0 2px rgba(232,169,61,.7), 0 0 24px rgba(232,169,61,.35);}
+  .card .row1{display:flex; justify-content:space-between; align-items:flex-start;}
+  .sym{font-family:'Bebas Neue', sans-serif; font-size:30px; letter-spacing:1px;}
+  .cname{font-size:10px; letter-spacing:1.5px; color:var(--bun); opacity:.65; text-transform:uppercase; margin-top:-4px;}
+  .arrow{font-size:22px; font-weight:700;} .arrow.up{color:var(--relish);} .arrow.down{color:var(--ketchup);}
+  .price{font-size:34px; font-weight:700; letter-spacing:.5px;}
+  .delta{font-size:14px; font-weight:600; margin-top:2px;} .delta.up{color:var(--relish);} .delta.down{color:var(--ketchup);}
+  canvas.spark{width:100%; height:36px; display:block; margin-top:6px;}
+
+  .crawl-wrap{ height:64px; background:var(--ketchup); border-top:3px solid var(--mustard); display:flex; align-items:center; overflow:hidden; position:relative;}
+  .crawl-tag{ font-family:'Bebas Neue', sans-serif; font-size:20px; letter-spacing:2px; background:var(--char); color:var(--mustard);
+    padding:0 22px; height:100%; display:flex; align-items:center; flex-shrink:0; z-index:2; border-right:3px solid var(--mustard);}
+  .crawl-track{ display:flex; white-space:nowrap; animation: scroll-left 40s linear infinite; }
+  .crawl-item{ font-size:19px; font-weight:600; padding:0 40px; display:flex; align-items:center; gap:10px;}
+  .crawl-item .dot{width:6px; height:6px; border-radius:50%; background:var(--mustard); flex-shrink:0;}
+  @keyframes scroll-left{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+  /* ---------------- TRADER VIEW ---------------- */
+  #traderView{ display:none; max-width:520px; margin:0 auto; min-height:100vh; flex-direction:column; }
+  .t-masthead{ padding:20px 18px 14px; border-bottom:3px solid var(--mustard); background:linear-gradient(180deg,#241b13,#1a1410); text-align:center;}
+  .t-masthead h1{ font-family:'Bebas Neue',sans-serif; font-size:36px; letter-spacing:2px; color:var(--mustard); text-shadow:2px 2px 0 var(--ketchup);}
+  .t-masthead .sub{font-size:10px; letter-spacing:3px; opacity:.7; text-transform:uppercase; color:var(--bun);}
+
+  .login{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:16px; text-align:center;}
+  .login p{opacity:.75; font-size:13px; max-width:320px; line-height:1.5;}
+  .login input{ width:100%; max-width:280px; padding:14px 16px; font-size:18px; font-family:'IBM Plex Mono',monospace;
+    background:var(--char2); border:2px solid var(--line); border-radius:8px; color:var(--cream); text-align:center;}
+  .login input:focus{ outline:none; border-color:var(--mustard); }
+  .login button{ width:100%; max-width:280px; padding:14px; font-size:20px; background:var(--mustard); color:var(--char);
+    font-family:'Bebas Neue',sans-serif; letter-spacing:1.5px; cursor:pointer; border:none; border-radius:8px;}
+
+  .portfolio{ padding:16px 18px; background:var(--char2); border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;}
+  .portfolio .who{font-size:12px; opacity:.7; letter-spacing:1px;}
+  .portfolio .val{font-family:'Bebas Neue',sans-serif; font-size:30px; color:var(--relish);}
+  .portfolio .cash{font-size:11px; opacity:.65;}
+
+  .list{ flex:1; overflow-y:auto; padding:12px 14px 90px; }
+  .stock-card{ background:var(--char2); border:1px solid var(--line); border-left:5px solid var(--mustard); border-radius:8px; padding:12px 14px; margin-bottom:10px;}
+  .stock-card.up{border-left-color:var(--relish);} .stock-card.down{border-left-color:var(--ketchup);}
+  .sc-top{ display:flex; justify-content:space-between; align-items:flex-start;}
+  .sc-sym{font-family:'Bebas Neue',sans-serif; font-size:24px;}
+  .sc-name{font-size:10px; opacity:.6; letter-spacing:1px; text-transform:uppercase;}
+  .sc-price{font-size:20px; font-weight:700; text-align:right;}
+  .sc-delta{font-size:11px; text-align:right;} .sc-delta.up{color:var(--relish);} .sc-delta.down{color:var(--ketchup);}
+  .sc-holding{font-size:11px; opacity:.75; margin-top:6px;}
+  .buysell{ display:flex; gap:8px; margin-top:10px; }
+  .buysell button{ flex:1; padding:9px 0; font-size:16px; font-family:'Bebas Neue',sans-serif; letter-spacing:1.5px; cursor:pointer; border:none; border-radius:8px;}
+  .buy-btn{ background:var(--relish); color:var(--char); }
+  .sell-btn{ background:var(--ketchup); color:var(--cream); }
+  .buysell button:disabled{ opacity:.35; }
+  .qty-row{ display:flex; align-items:center; justify-content:center; gap:10px; margin-top:8px;}
+  .qty-row button{ width:32px; height:32px; border-radius:6px; background:var(--line); color:var(--cream); font-size:16px; border:none; cursor:pointer;}
+  .qty-row .qty-val{ font-size:16px; min-width:28px; text-align:center; }
+
+  .toast{ position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--mustard); color:var(--char);
+    padding:10px 18px; border-radius:20px; font-size:13px; font-weight:600; opacity:0; transition:opacity .3s; pointer-events:none; max-width:90%; text-align:center; z-index:99;}
+  .toast.show{ opacity:1; }
+  .closed-banner{ background:var(--ketchup); text-align:center; padding:8px; font-family:'Bebas Neue',sans-serif; letter-spacing:2px; font-size:15px;}
+  .status-msg{ text-align:center; padding:30px 16px; opacity:.75; font-size:13px; line-height:1.6;}
+</style>
+
+<div id="chooser">
+  <h1>WIENER STREET</h1>
+  <p>This one link works for everyone. Pick your role — the TV screen drives the market and events; guests trade from their own phones.</p>
+  <div class="choice-row">
+    <button class="choice-btn" id="pickTv">📺 This is the party TV<small>Show the big dashboard</small></button>
+    <button class="choice-btn" id="pickTrade">📱 I'm a guest<small>Trade with my own Snout Bucks</small></button>
+  </div>
+</div>
+
+<div id="tvView">
+  <div class="masthead">
+    <div class="brand"><h1>WIENER STREET</h1><span class="sub">Hot Dog Cookout Exchange</span></div>
+    <div class="status">
+      <div class="phase" id="phaseLabel">MARKET OPEN</div>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="label">Time to closing bell</div>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="crawl-wrap">
+    <div class="crawl-tag">WSX WIRE</div>
+    <div class="crawl-track" id="crawlTrack"><div class="crawl-item"><div class="dot"></div><span>Loading market wire&hellip;</span></div></div>
+  </div>
+</div>
+
+<div id="traderView">
+  <div class="t-masthead"><h1>WIENER STREET</h1><div class="sub">Guest Trading Terminal</div></div>
+  <div id="loginScreen" class="login">
+    <p>Enter a nickname to join the market. Everyone starts with 1,000 Snout Bucks — track live prices on the TV and trade right here.</p>
+    <input id="nameInput" placeholder="Your nickname" maxlength="18" autocomplete="off" />
+    <button id="joinBtn">Enter the Market</button>
+  </div>
+  <div id="appScreen" style="display:none; flex-direction:column;">
+    <div id="closedBanner" class="closed-banner" style="display:none;">MARKET CLOSED — FINAL RESULTS ARE IN</div>
+    <div class="portfolio">
+      <div><div class="who" id="whoLabel">Trading as —</div><div class="cash" id="cashLabel">Cash: $0.00</div></div>
+      <div style="text-align:right;"><div class="val" id="portVal">$0.00</div><div class="cash">portfolio value</div></div>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+   EDIT HERE — party config, stock list, cast of characters, event templates
+   ========================================================================= */
+const SESSION_MINUTES = 240; // total party/market length in minutes
+
+const CADENCE_RAMP_AT_MIN_REMAINING = 90; // below this many minutes left, events speed up
+const CADENCE_SLOW_MIN = 30;
+const CADENCE_FAST_MIN = 10;
+
+const DRIFT_INTERVAL_SECONDS = 8;   // background price wiggle, independent of named events
+const DRIFT_MAGNITUDE_PCT = 0.6;
+
+// Frontend and backend are served from the same place now, so this can just
+// stay empty — no URL to paste in.
+const API_BASE = "";
+
+const STOCK_DEFS = [
+  { symbol:"WEENR", name:"Wiener Co.",           price:42.00 },
+  { symbol:"KETCH", name:"Ketchup Holdings",      price:18.50 },
+  { symbol:"RELSH", name:"Relish Bros.",          price:9.25  },
+  { symbol:"BUNCO", name:"Bun Corp",              price:27.75 },
+  { symbol:"CHILI", name:"Chili Dog Industries",  price:55.00 },
+  { symbol:"SAUER", name:"Sauerkraut Systems",    price:14.10 },
+  { symbol:"MUSTD", name:"Mustard Inc.",          price:22.40 },
+  { symbol:"FRANK", name:"Frank's Franchise",     price:63.90 },
+];
+
+const GUEST_NAMES = [
+  "Joey", "Marcus", "Priya", "Dana", "Alex", "Sam", "Nina", "Tyler",
+  "Rosa", "Kevin", "Elena", "Big Steve"
+];
+
+const EVENT_TEMPLATES = [
+  { text:"{name} talks trash about {company} at the grill — shares slide", dir:"down", mag:[4,12] },
+  { text:"{name} declares {company} 'the only condiment that matters' — buyers rush in", dir:"up", mag:[4,12] },
+  { text:"Rumor: {company} secured the last bag of buns before the store closed", dir:"up", mag:[3,9] },
+  { text:"{name} dropped their plate — {company} recalls affected batch", dir:"down", mag:[5,14] },
+  { text:"{company} unveils bold new flavor at the cookout, crowd goes wild", dir:"up", mag:[6,15] },
+  { text:"{name} spilled {company} all over the cooler — cleanup costs mount", dir:"down", mag:[3,8] },
+  { text:"Analysts upgrade {company} after {name}'s glowing third helping", dir:"up", mag:[5,11] },
+  { text:"{name} says {company} 'tastes different this year' — investors spooked", dir:"down", mag:[4,10] },
+  { text:"{company} wins the unofficial cookout taste test, {name} disagrees loudly", dir:"up", mag:[7,16] },
+  { text:"Supply chain hiccup: {company} runs low mid-party", dir:"down", mag:[6,13] },
+  { text:"{name} just went back for seconds of {company} — demand spikes", dir:"up", mag:[3,9] },
+  { text:"Weather delay near the grill dings {company} shares briefly", dir:"down", mag:[2,6] },
+  { text:"{company} trends after {name} posts a very enthusiastic bite", dir:"up", mag:[4,10] },
+  { text:"{name} starts a rumor that {company} is 'basically the same as last year' — flat trading", dir:"flat", mag:[1,3] },
+  { text:"Kids' table riot over {company} allocation — shares whipsaw", dir:"down", mag:[3,7] },
+  { text:"{company} named Cookout MVP by acclamation, {name} leads the chant", dir:"up", mag:[8,18] },
+  { text:"{name} sets a personal record eating {company} — momentum builds", dir:"up", mag:[3,8] },
+  { text:"Late-arriving guest snubs {company} in front of everyone — dip incoming", dir:"down", mag:[3,7] },
+  { text:"Nothing much happening with {company} right now, {name} shrugs", dir:"flat", mag:[1,2] },
+  { text:"{name} calls {company} 'criminally underrated' — quiet rally", dir:"up", mag:[3,7] },
+];
+/* ===================== end editable section ===================== */
+
+const el = id => document.getElementById(id);
+function money(n){ return "$" + n.toFixed(2); }
+function pct(n){ return (n>=0? "+":"") + n.toFixed(1) + "%"; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function showToast(msg){
+  const t = el("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 1800);
+}
+
+/* ---------- shared storage helpers (both views use these) ----------
+   These now talk to your own Python backend instead of Claude's
+   window.storage — same shape (get/set by key), so the rest of the
+   app didn't need to change. */
+async function getJSON(key){
+  const res = await fetch(`${API_BASE}/api/get/${key}`);
+  if(!res.ok) throw new Error("not found");
+  const body = await res.json();
+  return JSON.parse(body.value);
+}
+async function setJSON(key, val){
+  const res = await fetch(`${API_BASE}/api/set/${key}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ value: JSON.stringify(val) })
+  });
+  if(!res.ok) throw new Error("storage set failed: " + res.status);
+}
+
+/* =========================================================================
+   TV VIEW
+   ========================================================================= */
+let sessionStart=null, sessionEnd=null, nextEventAt=null, stocksState=null, liveGuestNames=[];
+
+async function ensureConfig(){
+  try{
+    sessionStart = null;
+    const cfg = await getJSON("hde_config");
+    sessionStart = cfg.start; sessionEnd = cfg.end;
+  }catch(e){
+    sessionStart = Date.now();
+    sessionEnd = sessionStart + SESSION_MINUTES*60*1000;
+    try{ await setJSON("hde_config", {start:sessionStart, end:sessionEnd}); }
+    catch(e2){ showStorageError(e2); }
+  }
+}
+async function ensureStocks(){
+  try{
+    stocksState = await getJSON("hde_stocks");
+  }catch(e){
+    stocksState = STOCK_DEFS.map(s => ({ ...s, prev:s.price, history:[s.price] }));
+    try{ await setJSON("hde_stocks", stocksState); }
+    catch(e2){ showStorageError(e2); }
+  }
+}
+function showStorageError(e){
+  console.error("Storage error:", e);
+  const grid = el("grid");
+  if(grid){
+    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; font-size:15px; color:var(--mustard);">
+      Can't reach the backend.<br><br>
+      Check that <b>API_BASE</b> near the top of the code is set correctly, and that your backend
+      is deployed and awake (Render free tier can take ~30s to wake up after being idle).
+    </div>`;
+  }
+}
+async function pushEvent(evt){
+  let list = [];
+  try{ list = await getJSON("hde_events"); }catch(e){ list = []; }
+  list.push(evt);
+  if(list.length > 40) list = list.slice(list.length-40);
+  await setJSON("hde_events", list);
+  return list;
+}
+async function saveStocks(){ await setJSON("hde_stocks", stocksState); }
+
+async function refreshGuestNames(){
+  try{ liveGuestNames = Object.keys(await getJSON("hde_guests")); }
+  catch(e){ /* nobody joined yet */ }
+}
+
+async function fireEvent(){
+  const stock = pick(stocksState);
+  const tmpl = pick(EVENT_TEMPLATES);
+  const namePool = liveGuestNames.length ? liveGuestNames : GUEST_NAMES;
+  const name = pick(namePool);
+  const magPct = tmpl.mag[0] + Math.random()*(tmpl.mag[1]-tmpl.mag[0]);
+  let delta = 0;
+  if(tmpl.dir === "up") delta = magPct/100;
+  else if(tmpl.dir === "down") delta = -magPct/100;
+  else delta = (Math.random()>0.5?1:-1) * (magPct/100) * 0.3;
+
+  stock.prev = stock.price;
+  stock.price = Math.max(1, +(stock.price * (1+delta)).toFixed(2));
+  stock.history.push(stock.price);
+  if(stock.history.length > 24) stock.history.shift();
+
+  const headline = tmpl.text.replace(/{name}/g, name).replace(/{company}/g, stock.name);
+  const evt = { id: Date.now()+"-"+Math.random().toString(36).slice(2,7),
+                time: Date.now(), headline, symbol: stock.symbol, delta: +(delta*100).toFixed(1) };
+
+  await saveStocks();
+  const list = await pushEvent(evt);
+  renderGrid(stock.symbol);
+  renderCrawl(list);
+}
+
+function gaussianish(){ return Math.random() + Math.random() - 1; }
+async function driftPrices(){
+  stocksState.forEach(s=>{
+    const change = gaussianish() * (DRIFT_MAGNITUDE_PCT/100);
+    s.prev = s.price;
+    s.price = Math.max(1, +(s.price*(1+change)).toFixed(2));
+    s.history.push(s.price);
+    if(s.history.length > 40) s.history.shift();
+  });
+  await saveStocks();
+  renderGrid();
+}
+
+function currentIntervalMinutes(){
+  const remainMin = Math.max(0, (sessionEnd - Date.now())/60000);
+  return remainMin > CADENCE_RAMP_AT_MIN_REMAINING ? CADENCE_SLOW_MIN : CADENCE_FAST_MIN;
+}
+function scheduleNextEvent(){
+  const mins = currentIntervalMinutes();
+  const jitter = 0.8 + Math.random()*0.4;
+  nextEventAt = Date.now() + mins*60*1000*jitter;
+}
+
+function drawSpark(canvas, history, isUp){
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width = canvas.clientWidth * 2;
+  const h = canvas.height = canvas.clientHeight * 2;
+  ctx.clearRect(0,0,w,h);
+  if(history.length < 2) return;
+  const min = Math.min(...history), max = Math.max(...history);
+  const range = (max-min) || 1;
+  ctx.beginPath(); ctx.lineWidth = 4; ctx.strokeStyle = isUp ? "#7a9b3d" : "#c8342d";
+  history.forEach((v,i)=>{
+    const x = (i/(history.length-1)) * w;
+    const y = h - ((v-min)/range) * (h-8) - 4;
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+}
+
+function renderGrid(flashSymbol){
+  const grid = el("grid"); grid.innerHTML = "";
+  stocksState.forEach(s=>{
+    const isUp = s.price >= s.prev;
+    const changePct = s.prev ? ((s.price-s.prev)/s.prev*100) : 0;
+    const card = document.createElement("div");
+    card.className = "card " + (isUp?"up":"down") + (s.symbol===flashSymbol?" flash":"");
+    card.innerHTML = `
+      <div class="row1">
+        <div><div class="sym">${s.symbol}</div><div class="cname">${s.name}</div></div>
+        <div class="arrow ${isUp?'up':'down'}">${isUp?'▲':'▼'}</div>
+      </div>
+      <div>
+        <div class="price">${money(s.price)}</div>
+        <div class="delta ${isUp?'up':'down'}">${pct(changePct)} last move</div>
+        <canvas class="spark"></canvas>
+      </div>`;
+    grid.appendChild(card);
+    drawSpark(card.querySelector("canvas"), s.history, isUp);
+    if(s.symbol===flashSymbol) setTimeout(()=>card.classList.remove("flash"), 2500);
+  });
+}
+
+function renderCrawl(list){
+  const track = el("crawlTrack");
+  if(!list || list.length===0){
+    track.innerHTML = `<div class="crawl-item"><div class="dot"></div><span>Market open. Trading is live — first headline coming soon&hellip;</span></div>`;
+    return;
+  }
+  const ordered = [...list].reverse();
+  const itemsHtml = ordered.map(e=>{
+    const arrow = e.delta > 0.3 ? "▲" : e.delta < -0.3 ? "▼" : "•";
+    return `<div class="crawl-item"><div class="dot"></div><span>${arrow} ${e.symbol} ${pct(e.delta)} — ${e.headline}</span></div>`;
+  }).join("");
+  track.innerHTML = itemsHtml + itemsHtml;
+  const approxWidth = ordered.length * 500;
+  track.style.animationDuration = Math.max(30, approxWidth/60) + "s";
+}
+
+let winnerShown = false;
+async function showWinner(){
+  if(winnerShown) return; winnerShown = true;
+  let guests = {};
+  try{ guests = await getJSON("hde_guests"); }catch(e){ guests = {}; }
+  const priceMap = {}; stocksState.forEach(s=> priceMap[s.symbol]=s.price);
+  let best=null, bestVal=-Infinity;
+  Object.entries(guests).forEach(([name,g])=>{
+    let val = g.balance||0;
+    Object.entries(g.holdings||{}).forEach(([sym,shares])=>{ val += (priceMap[sym]||0)*shares; });
+    if(val>bestVal){ bestVal=val; best=name; }
+  });
+  if(best) el("phaseLabel").textContent = `🏆 WINNER: ${best.toUpperCase()} (${money(bestVal)})`;
+}
+
+function updateClock(){
+  const remain = Math.max(0, sessionEnd - Date.now());
+  if(remain <= 0){
+    el("phaseLabel").textContent = "CLOSING BELL";
+    el("clock").textContent = "00:00:00";
+    showWinner();
+    return;
+  }
+  const h=Math.floor(remain/3600000), m=Math.floor((remain%3600000)/60000), s=Math.floor((remain%60000)/1000);
+  el("clock").textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const remainMin = remain/60000;
+  el("phaseLabel").textContent = remainMin > CADENCE_RAMP_AT_MIN_REMAINING ? "MARKET OPEN" : "LATE SESSION — VOLATILE";
+}
+
+async function tvTick(){
+  updateClock();
+  if(Date.now() < sessionEnd && nextEventAt && Date.now() >= nextEventAt){
+    await fireEvent();
+    scheduleNextEvent();
+  }
+}
+
+async function startTvView(){
+  document.getElementById("chooser").style.display = "none";
+  const tv = document.getElementById("tvView");
+  tv.style.display = "flex";
+  await ensureConfig();
+  await ensureStocks();
+  await refreshGuestNames();
+  scheduleNextEvent();
+  renderGrid();
+  try{ renderCrawl(await getJSON("hde_events")); }catch(e){ renderCrawl([]); }
+  updateClock();
+  setInterval(tvTick, 1000);
+  setInterval(driftPrices, DRIFT_INTERVAL_SECONDS*1000);
+  setInterval(refreshGuestNames, 15000);
+  setInterval(()=>renderGrid(), 15000);
+}
+
+/* =========================================================================
+   TRADER VIEW
+   ========================================================================= */
+let nickname=null, tStocks=[], tGuests={}, qty={};
+
+async function tLoadStocks(){ try{ tStocks = await getJSON("hde_stocks"); }catch(e){ tStocks = []; } }
+async function tLoadGuests(){ try{ tGuests = await getJSON("hde_guests"); }catch(e){ tGuests = {}; } }
+async function tSaveGuests(){
+  try{ await setJSON("hde_guests", tGuests); }
+  catch(e){ console.error(e); showToast("Can't save — storage unavailable. Is this published?"); }
+}
+async function checkClosed(){
+  try{ const cfg = await getJSON("hde_config"); return Date.now() >= cfg.end; }
+  catch(e){ return false; }
+}
+function ensureGuestRecord(name){
+  if(!tGuests[name]) tGuests[name] = { balance:1000, holdings:{}, joinedAt:Date.now() };
+  return tGuests[name];
+}
+function portfolioValue(g){
+  let v = g.balance;
+  const priceMap = {}; tStocks.forEach(s=> priceMap[s.symbol]=s.price);
+  Object.entries(g.holdings||{}).forEach(([sym,shares])=>{ v += (priceMap[sym]||0)*shares; });
+  return v;
+}
+function renderHeader(){
+  const g = tGuests[nickname];
+  el("whoLabel").textContent = "Trading as " + nickname;
+  el("cashLabel").textContent = "Cash: " + money(g.balance);
+  el("portVal").textContent = money(portfolioValue(g));
+}
+async function renderTrader(isClosed){
+  el("closedBanner").style.display = isClosed ? "block" : "none";
+  renderHeader();
+  const g = tGuests[nickname];
+  const listEl = el("list"); listEl.innerHTML = "";
+  if(tStocks.length === 0){
+    listEl.innerHTML = `<div class="status-msg">No stock data found yet.<br><br>Make sure someone has opened the <b>TV view</b> on this same link at least once — that's what creates the stock list.<br>Then reload this page.</div>`;
+    return;
+  }
+  tStocks.forEach(s=>{
+    qty[s.symbol] = qty[s.symbol] || 1;
+    const isUp = s.price >= s.prev;
+    const changePct = s.prev ? ((s.price-s.prev)/s.prev*100) : 0;
+    const owned = (g.holdings && g.holdings[s.symbol]) || 0;
+    const card = document.createElement("div");
+    card.className = "stock-card " + (isUp?"up":"down");
+    card.innerHTML = `
+      <div class="sc-top">
+        <div><div class="sc-sym">${s.symbol}</div><div class="sc-name">${s.name}</div></div>
+        <div><div class="sc-price">${money(s.price)}</div><div class="sc-delta ${isUp?'up':'down'}">${pct(changePct)}</div></div>
+      </div>
+      <div class="sc-holding">You own: ${owned} share${owned===1?'':'s'} ${owned>0? '('+money(owned*s.price)+')':''}</div>
+      <div class="qty-row">
+        <button class="qminus" data-sym="${s.symbol}">−</button>
+        <span class="qty-val" id="qty-${s.symbol}">${qty[s.symbol]}</span>
+        <button class="qplus" data-sym="${s.symbol}">+</button>
+      </div>
+      <div class="buysell">
+        <button class="buy-btn" data-sym="${s.symbol}" data-action="buy" ${isClosed?"disabled":""}>Buy</button>
+        <button class="sell-btn" data-sym="${s.symbol}" data-action="sell" ${isClosed || owned<=0 ?"disabled":""}>Sell</button>
+      </div>`;
+    listEl.appendChild(card);
+  });
+  listEl.querySelectorAll(".qminus").forEach(b=> b.onclick = ()=>{ const sym=b.dataset.sym; qty[sym]=Math.max(1, qty[sym]-1); el("qty-"+sym).textContent=qty[sym]; });
+  listEl.querySelectorAll(".qplus").forEach(b=> b.onclick = ()=>{ const sym=b.dataset.sym; qty[sym]=qty[sym]+1; el("qty-"+sym).textContent=qty[sym]; });
+  listEl.querySelectorAll("[data-action]").forEach(b=> b.onclick = ()=> trade(b.dataset.sym, b.dataset.action));
+}
+async function trade(symbol, action){
+  await tLoadStocks(); await tLoadGuests();
+  const g = ensureGuestRecord(nickname);
+  const stock = tStocks.find(s=>s.symbol===symbol);
+  if(!stock) return;
+  const n = qty[symbol] || 1;
+  const cost = stock.price * n;
+  if(action === "buy"){
+    if(g.balance < cost){ showToast("Not enough Snout Bucks for that."); return; }
+    g.balance -= cost; g.holdings[symbol] = (g.holdings[symbol]||0) + n;
+    showToast(`Bought ${n} ${symbol} for ${money(cost)}`);
+  } else {
+    const owned = g.holdings[symbol]||0;
+    if(owned < n){ showToast(`You only own ${owned} ${symbol}.`); return; }
+    g.holdings[symbol] -= n; g.balance += cost;
+    showToast(`Sold ${n} ${symbol} for ${money(cost)}`);
+  }
+  await tSaveGuests();
+  await renderTrader(await checkClosed());
+}
+async function traderRefreshLoop(){
+  await tLoadStocks(); await tLoadGuests();
+  if(nickname) await renderTrader(await checkClosed());
+}
+
+function startTraderView(){
+  document.getElementById("chooser").style.display = "none";
+  const tv = document.getElementById("traderView");
+  tv.style.display = "flex";
+  el("joinBtn").onclick = async ()=>{
+    const val = el("nameInput").value.trim();
+    if(!val){ showToast("Type a nickname first."); return; }
+    nickname = val;
+    await tLoadStocks(); await tLoadGuests();
+    ensureGuestRecord(nickname);
+    await tSaveGuests();
+    el("loginScreen").style.display = "none";
+    el("appScreen").style.display = "flex";
+    await renderTrader(await checkClosed());
+  };
+  el("nameInput").addEventListener("keydown", e=>{ if(e.key==="Enter") el("joinBtn").click(); });
+  setInterval(traderRefreshLoop, 5000);
+}
+
+/* ---------------- chooser wiring ---------------- */
+if(API_BASE === "PASTE_YOUR_BACKEND_URL_HERE"){
+  document.getElementById("chooser").innerHTML = `
+    <h1>WIENER STREET</h1>
+    <p style="color:var(--ketchup); max-width:400px;">
+      This page isn't connected to a backend yet.<br><br>
+      Open this file, find <code>API_BASE</code> near the top of the code, and paste in your
+      deployed backend's URL — something like <code>https://your-app.onrender.com</code>.
+    </p>`;
+} else {
+  document.getElementById("pickTv").onclick = startTvView;
+  document.getElementById("pickTrade").onclick = startTraderView;
+}
+</script>
