@@ -192,12 +192,12 @@ const STOCK_DEFS = [
   { symbol:"CHILI", name:"Chili Dog Industries",  price:55.00 },
   { symbol:"SAUER", name:"Sauerkraut Systems",    price:14.10 },
   { symbol:"MUSTD", name:"Mustard Inc.",          price:22.40 },
-  { symbol:"GAL", name:"Gal Pal's Glizzies",     price:63.90 },
+  { symbol:"GALS", name:"Gal Pal's Glizzies",     price:63.90 },
 ];
 
 const GUEST_NAMES = [
-  "Joey", "Jely", "Jess", "Josh", "Gavin", "Sam", "Raechel", "Polina",
-  "Sean", "Lacey", "Danny", "Big Steve"
+  "Joey", "Jely", "Jess", "Hayley", "Melissa", "Sam", "Shannon", "Tim",
+  "Josh", "Lacey", "Raechel", "Polina"
 ];
 
 const STARTING_BALANCE = 1000;
@@ -226,6 +226,19 @@ const EVENT_TEMPLATES = [
   { text:"Nothing much happening with {company} right now, {name} shrugs", dir:"flat", mag:[1,2] },
   { text:"{name} calls {company} 'criminally underrated' — quiet rally", dir:"up", mag:[3,7] },
 ];
+
+// Rare, big-swing events — genuine leaderboard-shaking moves. These fire
+// occasionally instead of a normal event (see MEGA_EVENT_CHANCE below).
+const MEGA_EVENT_TEMPLATES = [
+  { text:"BREAKING: {company} recalled entirely after {name}'s reaction goes viral — shares craterr", dir:"down", mag:[25,45] },
+  { text:"{company} announced as the exclusive cookout sponsor for next year — shares explode", dir:"up", mag:[25,45] },
+  { text:"{name} just proposed marriage to {company}. Investors are... unsure how to price this", dir:"flat", mag:[15,30] },
+  { text:"Local news crew shows up just to film {company} — shares go parabolic", dir:"up", mag:[20,40] },
+  { text:"Someone found a bug in the {company} batch. {name} is not okay. Panic selling", dir:"down", mag:[20,40] },
+  { text:"{company} declared the Official Condiment of the Cookout by unanimous vote — huge rally", dir:"up", mag:[22,40] },
+];
+// Odds that any given fired event is a mega event instead of a normal one (0.15 = 15%)
+const MEGA_EVENT_CHANCE = 0.15;
 /* ===================== end editable section ===================== */
 
 const el = id => document.getElementById(id);
@@ -315,7 +328,8 @@ async function refreshGuestNames(){
 
 async function fireEvent(){
   const stock = pick(stocksState);
-  const tmpl = pick(EVENT_TEMPLATES);
+  const isMega = Math.random() < MEGA_EVENT_CHANCE;
+  const tmpl = pick(isMega ? MEGA_EVENT_TEMPLATES : EVENT_TEMPLATES);
   const namePool = liveGuestNames.length ? liveGuestNames : GUEST_NAMES;
   const name = pick(namePool);
   const magPct = tmpl.mag[0] + Math.random()*(tmpl.mag[1]-tmpl.mag[0]);
@@ -329,9 +343,10 @@ async function fireEvent(){
   stock.history.push(stock.price);
   if(stock.history.length > 24) stock.history.shift();
 
-  const headline = tmpl.text.replace(/{name}/g, name).replace(/{company}/g, stock.name);
+  const headlinePrefix = isMega ? "🚨 " : "";
+  const headline = headlinePrefix + tmpl.text.replace(/{name}/g, name).replace(/{company}/g, stock.name);
   const evt = { id: Date.now()+"-"+Math.random().toString(36).slice(2,7),
-                time: Date.now(), headline, symbol: stock.symbol, delta: +(delta*100).toFixed(1) };
+                time: Date.now(), headline, symbol: stock.symbol, delta: +(delta*100).toFixed(1), mega: isMega };
 
   await saveStocks();
   const list = await pushEvent(evt);
@@ -411,7 +426,8 @@ function renderCrawl(list){
   const ordered = [...list].reverse();
   const itemsHtml = ordered.map(e=>{
     const arrow = e.delta > 0.3 ? "▲" : e.delta < -0.3 ? "▼" : "•";
-    return `<div class="crawl-item"><div class="dot"></div><span>${arrow} ${e.symbol} ${pct(e.delta)} — ${e.headline}</span></div>`;
+    const megaStyle = e.mega ? ` style="color:var(--mustard); font-weight:800;"` : "";
+    return `<div class="crawl-item"><div class="dot"></div><span${megaStyle}>${arrow} ${e.symbol} ${pct(e.delta)} — ${e.headline}</span></div>`;
   }).join("");
   track.innerHTML = itemsHtml + itemsHtml;
   const approxWidth = ordered.length * 500;
