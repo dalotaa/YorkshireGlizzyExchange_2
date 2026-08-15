@@ -115,7 +115,7 @@
   <p>This one link works for everyone. Pick your role — the TV screen drives the market and events; guests trade from their own phones.</p>
   <div class="choice-row">
     <button class="choice-btn" id="pickTv">📺 This is the party TV<small>Show the big dashboard</small></button>
-    <button class="choice-btn" id="pickTrade">📱 I'm a guest<small>Trade with my own Snout Bucks</small></button>
+    <button class="choice-btn" id="pickTrade">📱 I'm a guest<small>Trade with my own Wiener Dollars</small></button>
   </div>
 </div>
 
@@ -138,7 +138,7 @@
 <div id="traderView">
   <div class="t-masthead"><h1>WIENER STREET</h1><div class="sub">Guest Trading Terminal</div></div>
   <div id="loginScreen" class="login">
-    <p>Enter a nickname to join the market. Everyone starts with 1,000 Snout Bucks — track live prices on the TV and trade right here.</p>
+    <p>Enter a nickname to join the market. Everyone starts with 1,000 Wiener Dollars — track live prices on the TV and trade right here.</p>
     <input id="nameInput" placeholder="Your nickname" maxlength="18" autocomplete="off" />
     <button id="joinBtn">Enter the Market</button>
   </div>
@@ -634,7 +634,7 @@ async function trade(symbol, action){
   const cost = stock.price * n;
   const h = ensureHoldingEntry(g, symbol);
   if(action === "buy"){
-    if(g.balance < cost){ showToast("Not enough Snout Bucks for that."); return; }
+    if(g.balance < cost){ showToast("Not enough Wiener Dollars for that."); return; }
     g.balance -= cost;
     h.shares += n;
     h.costBasis += cost;
