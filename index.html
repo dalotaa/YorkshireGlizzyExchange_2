@@ -35,6 +35,8 @@
   .status .phase{ font-family:'Bebas Neue', sans-serif; font-size:22px; letter-spacing:2px; color:var(--relish);}
   .status .clock{ font-size:26px; font-weight:700; color:var(--cream); letter-spacing:1px;}
   .status .label{font-size:10px; letter-spacing:3px; opacity:.6; text-transform:uppercase;}
+  .reset-link{ font-size:10px; opacity:.5; text-decoration:underline; cursor:pointer; margin-top:6px; }
+  .reset-link:hover{ opacity:.85; }
 
   .grid{ flex:1; display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(2, 1fr); gap:14px; padding:20px 24px; overflow:hidden;}
   .card{ background:var(--char2); border:1px solid var(--line); border-left:5px solid var(--mustard); border-radius:6px;
@@ -126,6 +128,7 @@
       <div class="phase" id="phaseLabel">MARKET OPEN</div>
       <div class="clock" id="clock">--:--:--</div>
       <div class="label">Time to closing bell</div>
+      <div class="reset-link" id="resetMarketBtn">Reset market for party start</div>
     </div>
   </div>
   <div class="grid" id="grid"></div>
@@ -452,6 +455,19 @@ async function tvTick(){
   }
 }
 
+async function resetMarket(){
+  const sure = confirm("Reset the market? This wipes all prices, guest balances, and headlines back to a fresh start, and restarts the countdown timer now. Do this right when the party actually begins.");
+  if(!sure) return;
+  const freshStocks = STOCK_DEFS.map(s => ({ ...s, prev:s.price, history:[s.price] }));
+  const start = Date.now();
+  const end = start + SESSION_MINUTES*60*1000;
+  await setJSON("hde_stocks", freshStocks);
+  await setJSON("hde_guests", {});
+  await setJSON("hde_events", []);
+  await setJSON("hde_config", { start, end });
+  location.reload();
+}
+
 async function startTvView(){
   document.getElementById("chooser").style.display = "none";
   const tv = document.getElementById("tvView");
@@ -463,6 +479,7 @@ async function startTvView(){
   renderGrid();
   try{ renderCrawl(await getJSON("hde_events")); }catch(e){ renderCrawl([]); }
   updateClock();
+  el("resetMarketBtn").onclick = resetMarket;
   setInterval(tvTick, 1000);
   setInterval(driftPrices, DRIFT_INTERVAL_SECONDS*1000);
   setInterval(refreshGuestNames, 15000);
