@@ -71,29 +71,37 @@
   .login button{ width:100%; max-width:280px; padding:14px; font-size:20px; background:var(--mustard); color:var(--char);
     font-family:'Bebas Neue',sans-serif; letter-spacing:1.5px; cursor:pointer; border:none; border-radius:8px;}
 
-  .portfolio{ padding:16px 18px; background:var(--char2); border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;}
+  .portfolio{ padding:16px 18px; background:var(--char2); border-bottom:1px solid var(--line);}
+  .portfolio-top{ display:flex; justify-content:space-between; align-items:flex-start;}
   .portfolio .who{font-size:12px; opacity:.7; letter-spacing:1px;}
   .portfolio .val{font-family:'Bebas Neue',sans-serif; font-size:30px; color:var(--relish);}
   .portfolio .cash{font-size:11px; opacity:.65;}
   .switch-link{ font-size:10px; opacity:.55; text-decoration:underline; cursor:pointer; margin-top:4px; }
+  .gain-badge{ font-size:12px; font-weight:600; }
+  .gain-badge.up{color:var(--relish);} .gain-badge.down{color:var(--ketchup);}
 
-  .list{ flex:1; overflow-y:auto; padding:12px 14px 90px; }
-  .stock-card{ background:var(--char2); border:1px solid var(--line); border-left:5px solid var(--mustard); border-radius:8px; padding:12px 14px; margin-bottom:10px;}
-  .stock-card.up{border-left-color:var(--relish);} .stock-card.down{border-left-color:var(--ketchup);}
-  .sc-top{ display:flex; justify-content:space-between; align-items:flex-start;}
-  .sc-sym{font-family:'Bebas Neue',sans-serif; font-size:24px;}
-  .sc-name{font-size:10px; opacity:.6; letter-spacing:1px; text-transform:uppercase;}
-  .sc-price{font-size:20px; font-weight:700; text-align:right;}
-  .sc-delta{font-size:11px; text-align:right;} .sc-delta.up{color:var(--relish);} .sc-delta.down{color:var(--ketchup);}
-  .sc-holding{font-size:11px; opacity:.75; margin-top:6px;}
-  .buysell{ display:flex; gap:8px; margin-top:10px; }
-  .buysell button{ flex:1; padding:9px 0; font-size:16px; font-family:'Bebas Neue',sans-serif; letter-spacing:1.5px; cursor:pointer; border:none; border-radius:8px;}
-  .buy-btn{ background:var(--relish); color:var(--char); }
-  .sell-btn{ background:var(--ketchup); color:var(--cream); }
-  .buysell button:disabled{ opacity:.35; }
-  .qty-row{ display:flex; align-items:center; justify-content:center; gap:10px; margin-top:8px;}
-  .qty-row button{ width:32px; height:32px; border-radius:6px; background:var(--line); color:var(--cream); font-size:16px; border:none; cursor:pointer;}
-  .qty-row .qty-val{ font-size:16px; min-width:28px; text-align:center; }
+  .alloc-bar{ display:flex; height:10px; border-radius:5px; overflow:hidden; margin-top:12px; background:#0f0b08; }
+  .alloc-legend{ display:flex; gap:10px; flex-wrap:wrap; font-size:10px; opacity:.85; margin-top:6px; }
+  .alloc-swatch{ display:inline-block; width:7px; height:7px; border-radius:2px; margin-right:3px; }
+  .cash-nudge{ font-size:11px; margin-top:10px; padding:8px 10px; border-radius:6px; background:#0f0b08; }
+
+  .section-label{ font-size:11px; letter-spacing:1px; opacity:.6; text-transform:uppercase; margin:14px 0 8px; }
+  .holding-row{ display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
+  .holding-row .hr-sym{ font-family:'Bebas Neue',sans-serif; font-size:16px; }
+  .holding-row .hr-shares{ font-size:10px; opacity:.6; }
+  .holding-row .hr-val{ font-size:14px; text-align:right; }
+  .holding-row .hr-gain{ font-size:10px; text-align:right; } .hr-gain.up{color:var(--relish);} .hr-gain.down{color:var(--ketchup);}
+
+  .trade-row{ display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); }
+  .trade-row .tr-sym{ font-family:'Bebas Neue',sans-serif; font-size:15px; width:54px; flex-shrink:0; }
+  .trade-row .tr-price{ font-size:12px; width:64px; flex-shrink:0; }
+  .trade-row .tr-delta{ font-size:10px; width:44px; flex-shrink:0; } .tr-delta.up{color:var(--relish);} .tr-delta.down{color:var(--ketchup);}
+  .trade-row .tr-qty{ display:flex; align-items:center; gap:2px; flex-shrink:0; }
+  .trade-row .tr-qty button{ width:20px; height:20px; font-size:11px; border:none; border-radius:4px; background:var(--line); color:var(--cream); cursor:pointer; }
+  .trade-row .tr-qty .qty-val{ font-size:11px; min-width:16px; text-align:center; }
+  .trade-row .tr-actions{ display:flex; gap:4px; margin-left:auto; }
+  .trade-row .tr-actions button{ padding:5px 9px; font-size:10px; font-family:'Bebas Neue',sans-serif; letter-spacing:1px; border:none; border-radius:5px; cursor:pointer; }
+  .trade-row .tr-actions button:disabled{ opacity:.3; }
 
   .toast{ position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--mustard); color:var(--char);
     padding:10px 18px; border-radius:20px; font-size:13px; font-weight:600; opacity:0; transition:opacity .3s; pointer-events:none; max-width:90%; text-align:center; z-index:99;}
@@ -137,10 +145,18 @@
   <div id="appScreen" style="display:none; flex-direction:column;">
     <div id="closedBanner" class="closed-banner" style="display:none;">MARKET CLOSED — FINAL RESULTS ARE IN</div>
     <div class="portfolio">
-      <div><div class="who" id="whoLabel">Trading as —</div><div class="cash" id="cashLabel">Cash: $0.00</div>
-        <div class="switch-link" id="switchGuestBtn">Not you? Switch guest</div>
+      <div class="portfolio-top">
+        <div><div class="who" id="whoLabel">Trading as —</div>
+          <div class="switch-link" id="switchGuestBtn">Not you? Switch guest</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="val" id="portVal">$0.00</div>
+          <div class="gain-badge" id="gainBadge"></div>
+        </div>
       </div>
-      <div style="text-align:right;"><div class="val" id="portVal">$0.00</div><div class="cash">portfolio value</div></div>
+      <div class="alloc-bar" id="allocBar"></div>
+      <div class="alloc-legend" id="allocLegend"></div>
+      <div class="cash-nudge" id="cashNudge"></div>
     </div>
     <div class="list" id="list"></div>
   </div>
@@ -181,6 +197,10 @@ const GUEST_NAMES = [
   "Rosa", "Kevin", "Elena", "Big Steve"
 ];
 
+const STARTING_BALANCE = 1000;
+// One color per stock in the allocation bar, cycled by position — edit if you add/remove stocks.
+const HOLDING_COLORS = ["#e8a93d","#c8342d","#7a9b3d","#e8c9a0","#b5793a","#8a2620","#4f6b28","#c79a5b"];
+
 const EVENT_TEMPLATES = [
   { text:"{name} talks trash about {company} at the grill — shares slide", dir:"down", mag:[4,12] },
   { text:"{name} declares {company} 'the only condiment that matters' — buyers rush in", dir:"up", mag:[4,12] },
@@ -213,6 +233,11 @@ function showToast(msg){
   const t = el("toast"); t.textContent = msg; t.classList.add("show");
   setTimeout(()=>t.classList.remove("show"), 1800);
 }
+
+// Holdings are stored as {shares, costBasis}. These stay safe even against
+// old data saved before cost-basis tracking existed (plain share counts).
+function sharesOf(h){ return typeof h === "number" ? h : (h && h.shares) || 0; }
+function costOf(h){ return typeof h === "number" ? 0 : (h && h.costBasis) || 0; }
 
 /* ---------- shared storage helpers (both views use these) ----------
    These now talk to your own Python backend instead of Claude's
@@ -399,7 +424,7 @@ async function showWinner(){
   let best=null, bestVal=-Infinity;
   Object.entries(guests).forEach(([name,g])=>{
     let val = g.balance||0;
-    Object.entries(g.holdings||{}).forEach(([sym,shares])=>{ val += (priceMap[sym]||0)*shares; });
+    Object.entries(g.holdings||{}).forEach(([sym,h])=>{ val += (priceMap[sym]||0)*sharesOf(h); });
     if(val>bestVal){ bestVal=val; best=name; }
   });
   if(best) el("phaseLabel").textContent = `🏆 WINNER: ${best.toUpperCase()} (${money(bestVal)})`;
@@ -460,57 +485,145 @@ async function checkClosed(){
   catch(e){ return false; }
 }
 function ensureGuestRecord(name){
-  if(!tGuests[name]) tGuests[name] = { balance:1000, holdings:{}, joinedAt:Date.now() };
+  if(!tGuests[name]) tGuests[name] = { balance:STARTING_BALANCE, holdings:{}, joinedAt:Date.now() };
   return tGuests[name];
 }
-function portfolioValue(g){
-  let v = g.balance;
-  const priceMap = {}; tStocks.forEach(s=> priceMap[s.symbol]=s.price);
-  Object.entries(g.holdings||{}).forEach(([sym,shares])=>{ v += (priceMap[sym]||0)*shares; });
+function ensureHoldingEntry(g, sym){
+  let h = g.holdings[sym];
+  if(typeof h === "number") h = { shares:h, costBasis:0 }; // upgrade legacy shape
+  if(!h) h = { shares:0, costBasis:0 };
+  g.holdings[sym] = h;
+  return h;
+}
+function priceMapOf(){
+  const m = {}; tStocks.forEach(s=> m[s.symbol]=s.price); return m;
+}
+function investedValue(g){
+  const pm = priceMapOf();
+  let v = 0;
+  Object.entries(g.holdings||{}).forEach(([sym,h])=>{ v += (pm[sym]||0)*sharesOf(h); });
   return v;
 }
-function renderHeader(){
-  const g = tGuests[nickname];
-  el("whoLabel").textContent = "Trading as " + nickname;
-  el("cashLabel").textContent = "Cash: " + money(g.balance);
-  el("portVal").textContent = money(portfolioValue(g));
+function portfolioValue(g){
+  return g.balance + investedValue(g);
 }
-async function renderTrader(isClosed){
-  el("closedBanner").style.display = isClosed ? "block" : "none";
-  renderHeader();
+
+function renderSummary(){
   const g = tGuests[nickname];
-  const listEl = el("list"); listEl.innerHTML = "";
-  if(tStocks.length === 0){
-    listEl.innerHTML = `<div class="status-msg">No stock data found yet.<br><br>Make sure someone has opened the <b>TV view</b> on this same link at least once — that's what creates the stock list.<br>Then reload this page.</div>`;
-    return;
+  const total = portfolioValue(g);
+  const invested = investedValue(g);
+  const gainPct = (total - STARTING_BALANCE) / STARTING_BALANCE * 100;
+
+  el("whoLabel").textContent = "Trading as " + nickname;
+  el("portVal").textContent = money(total);
+  const gb = el("gainBadge");
+  gb.textContent = pct(gainPct) + " overall";
+  gb.className = "gain-badge " + (gainPct>=0 ? "up":"down");
+
+  // Allocation bar — stocks only, no cash, so it reads as "how you're invested"
+  const bar = el("allocBar"), legend = el("allocLegend");
+  bar.innerHTML = ""; legend.innerHTML = "";
+  if(invested <= 0){
+    bar.innerHTML = `<div style="width:100%; background:#3a2f24;"></div>`;
+    legend.innerHTML = `<span style="opacity:.6;">Nothing invested yet</span>`;
+  } else {
+    tStocks.forEach((s, i)=>{
+      const h = g.holdings[s.symbol];
+      const shares = sharesOf(h);
+      if(shares <= 0) return;
+      const val = shares * s.price;
+      const share = val / invested * 100;
+      const color = HOLDING_COLORS[i % HOLDING_COLORS.length];
+      const seg = document.createElement("div");
+      seg.style.width = share + "%";
+      seg.style.background = color;
+      bar.appendChild(seg);
+      const tag = document.createElement("span");
+      tag.innerHTML = `<span class="alloc-swatch" style="background:${color};"></span>${s.symbol} ${share.toFixed(0)}%`;
+      legend.appendChild(tag);
+    });
   }
+
+  // Idle-cash nudge — the whole point is to make this mildly annoying until invested
+  const cashPct = total>0 ? (g.balance/total*100) : 100;
+  const nudge = el("cashNudge");
+  if(cashPct > 50){
+    nudge.style.color = "var(--ketchup)";
+    nudge.innerHTML = `<b>${money(g.balance)}</b> sitting idle (${cashPct.toFixed(0)}% of your money) — go put it to work!`;
+  } else if(cashPct > 15){
+    nudge.style.color = "var(--mustard)";
+    nudge.innerHTML = `<b>${money(g.balance)}</b> still uninvested — plenty of time to add more.`;
+  } else {
+    nudge.style.color = "var(--relish)";
+    nudge.innerHTML = `Only ${money(g.balance)} uninvested — nicely committed.`;
+  }
+}
+
+function renderHoldings(){
+  const g = tGuests[nickname];
+  const owned = tStocks.filter(s => sharesOf(g.holdings[s.symbol]) > 0);
+  let html = `<div class="section-label">Your holdings</div>`;
+  if(owned.length === 0){
+    html += `<div style="font-size:12px; opacity:.6; padding:6px 0 4px;">You don't own anything yet — buy something below.</div>`;
+  } else {
+    owned.forEach(s=>{
+      const h = g.holdings[s.symbol];
+      const shares = sharesOf(h), cost = costOf(h);
+      const val = shares * s.price;
+      const gainPct = cost > 0 ? (val-cost)/cost*100 : null;
+      html += `
+        <div class="holding-row">
+          <div><div class="hr-sym">${s.symbol}</div><div class="hr-shares">${shares} share${shares===1?'':'s'}</div></div>
+          <div><div class="hr-val">${money(val)}</div><div class="hr-gain ${gainPct===null?'':(gainPct>=0?'up':'down')}">${gainPct===null?'—':pct(gainPct)}</div></div>
+        </div>`;
+    });
+  }
+  el("holdingsBlock").innerHTML = html;
+}
+
+function renderTradeRows(isClosed){
+  const g = tGuests[nickname];
+  let html = `<div class="section-label">Browse &amp; trade</div>`;
   tStocks.forEach(s=>{
     qty[s.symbol] = qty[s.symbol] || 1;
     const isUp = s.price >= s.prev;
     const changePct = s.prev ? ((s.price-s.prev)/s.prev*100) : 0;
-    const owned = (g.holdings && g.holdings[s.symbol]) || 0;
-    const card = document.createElement("div");
-    card.className = "stock-card " + (isUp?"up":"down");
-    card.innerHTML = `
-      <div class="sc-top">
-        <div><div class="sc-sym">${s.symbol}</div><div class="sc-name">${s.name}</div></div>
-        <div><div class="sc-price">${money(s.price)}</div><div class="sc-delta ${isUp?'up':'down'}">${pct(changePct)}</div></div>
-      </div>
-      <div class="sc-holding">You own: ${owned} share${owned===1?'':'s'} ${owned>0? '('+money(owned*s.price)+')':''}</div>
-      <div class="qty-row">
-        <button class="qminus" data-sym="${s.symbol}">−</button>
-        <span class="qty-val" id="qty-${s.symbol}">${qty[s.symbol]}</span>
-        <button class="qplus" data-sym="${s.symbol}">+</button>
-      </div>
-      <div class="buysell">
-        <button class="buy-btn" data-sym="${s.symbol}" data-action="buy" ${isClosed?"disabled":""}>Buy</button>
-        <button class="sell-btn" data-sym="${s.symbol}" data-action="sell" ${isClosed || owned<=0 ?"disabled":""}>Sell</button>
+    const owned = sharesOf(g.holdings[s.symbol]);
+    html += `
+      <div class="trade-row">
+        <div class="tr-sym">${s.symbol}</div>
+        <div class="tr-price">${money(s.price)}</div>
+        <div class="tr-delta ${isUp?'up':'down'}">${pct(changePct)}</div>
+        <div class="tr-qty">
+          <button class="qminus" data-sym="${s.symbol}">−</button>
+          <span class="qty-val" id="qty-${s.symbol}">${qty[s.symbol]}</span>
+          <button class="qplus" data-sym="${s.symbol}">+</button>
+        </div>
+        <div class="tr-actions">
+          <button class="buy-btn" data-sym="${s.symbol}" data-action="buy" ${isClosed?"disabled":""}>BUY</button>
+          <button class="sell-btn" data-sym="${s.symbol}" data-action="sell" ${isClosed || owned<=0 ?"disabled":""}>SELL</button>
+        </div>
       </div>`;
-    listEl.appendChild(card);
   });
-  listEl.querySelectorAll(".qminus").forEach(b=> b.onclick = ()=>{ const sym=b.dataset.sym; qty[sym]=Math.max(1, qty[sym]-1); el("qty-"+sym).textContent=qty[sym]; });
-  listEl.querySelectorAll(".qplus").forEach(b=> b.onclick = ()=>{ const sym=b.dataset.sym; qty[sym]=qty[sym]+1; el("qty-"+sym).textContent=qty[sym]; });
-  listEl.querySelectorAll("[data-action]").forEach(b=> b.onclick = ()=> trade(b.dataset.sym, b.dataset.action));
+  el("tradeBlock").innerHTML = html;
+  el("tradeBlock").querySelectorAll(".qminus").forEach(b=> b.onclick = ()=>{ const sym=b.dataset.sym; qty[sym]=Math.max(1, qty[sym]-1); el("qty-"+sym).textContent=qty[sym]; });
+  el("tradeBlock").querySelectorAll(".qplus").forEach(b=> b.onclick = ()=>{ const sym=b.dataset.sym; qty[sym]=qty[sym]+1; el("qty-"+sym).textContent=qty[sym]; });
+  el("tradeBlock").querySelectorAll("[data-action]").forEach(b=> b.onclick = ()=> trade(b.dataset.sym, b.dataset.action));
+}
+
+async function renderTrader(isClosed){
+  el("closedBanner").style.display = isClosed ? "block" : "none";
+  const listEl = el("list");
+  if(tStocks.length === 0){
+    listEl.innerHTML = `<div class="status-msg">No stock data found yet.<br><br>Make sure someone has opened the <b>TV view</b> on this same link at least once — that's what creates the stock list.<br>Then reload this page.</div>`;
+    return;
+  }
+  if(!el("holdingsBlock")){
+    listEl.innerHTML = `<div id="holdingsBlock"></div><div id="tradeBlock"></div>`;
+  }
+  renderSummary();
+  renderHoldings();
+  renderTradeRows(isClosed);
 }
 async function trade(symbol, action){
   await tLoadStocks(); await tLoadGuests();
@@ -519,14 +632,19 @@ async function trade(symbol, action){
   if(!stock) return;
   const n = qty[symbol] || 1;
   const cost = stock.price * n;
+  const h = ensureHoldingEntry(g, symbol);
   if(action === "buy"){
     if(g.balance < cost){ showToast("Not enough Snout Bucks for that."); return; }
-    g.balance -= cost; g.holdings[symbol] = (g.holdings[symbol]||0) + n;
+    g.balance -= cost;
+    h.shares += n;
+    h.costBasis += cost;
     showToast(`Bought ${n} ${symbol} for ${money(cost)}`);
   } else {
-    const owned = g.holdings[symbol]||0;
-    if(owned < n){ showToast(`You only own ${owned} ${symbol}.`); return; }
-    g.holdings[symbol] -= n; g.balance += cost;
+    if(h.shares < n){ showToast(`You only own ${h.shares} ${symbol}.`); return; }
+    const avgCost = h.shares > 0 ? h.costBasis / h.shares : 0;
+    h.costBasis -= avgCost * n;
+    h.shares -= n;
+    g.balance += cost;
     showToast(`Sold ${n} ${symbol} for ${money(cost)}`);
   }
   await tSaveGuests();
